@@ -1329,22 +1329,66 @@ parts:
     manufacturable: false
     parameters:
       material: {type: string, default: ":303 Stainless Steel"}
+    implements:
+      # Where each set screw goes: two M5 x 0.8 tapped holes at each end of the
+      # hub, through it and into the REX bore, where the screw bears on the
+      # shaft. A hole is 3.688mm deep, from the floor of its countersink (7.188mm
+      # from the worm's axis, where tools/deduce_ports.py finds its mouth) to the
+      # flat of the bore it opens on (3.5mm), with a port at each mouth, +Z into
+      # the hub. '1' is along +X, '2' is turned 120 degrees from it about +Y, and
+      # each is on its own flat of the hex.
+      "//pub/std/metric/m:m-threaded-thru-depth;depth=3.688,size=5":
+        side0-1: [[1.931, -14.568, 33.934], [-0.57735, -0.57735, 0.57735], 120]
+        side0-1-bore: [[-1.757, -14.568, 33.934], [0, 1, 0], 90]
+        side0-2: [[-8.851, -14.568, 27.709], [0, 1, 0], 30]
+        side0-2-bore: [[-7.007, -14.568, 30.903], [-0.694747, -0.694747, 0.186157], 158.909419]
+        side1-1: [[1.931, 11.532, 33.934], [-0.57735, -0.57735, 0.57735], 120]
+        side1-1-bore: [[-1.757, 11.532, 33.934], [0, 1, 0], 90]
+        side1-2: [[-8.851, 11.532, 27.709], [0, 1, 0], 30]
+        side1-2-bore: [[-7.007, 11.532, 30.903], [-0.694747, -0.694747, 0.186157], 158.909419]
+  # The four set screws as goBILDA's model places them, taken out of it only so
+  # that what is left is the worm. One of them is drawn 0.1mm off its hole's
+  # axis, so the assembly places one of the others four times, by its ports,
+  # instead.
   motion/worm_8mmREX_set_screws:
-    desc: The four set screws of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length)
+    desc: The four set screws of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length), as goBILDA's model places them
     type: boolean
     operation: and
     parts: [motion/worm_8mmREX_model, motion/worm_8mmREX_set_screws_box]
+    whole: true
+    manufacturable: false
+  motion/worm_8mmREX_set_screws_box:
+    desc: Around the set screws in goBILDA's model, and around nothing else whole
+    type: basic
+    cuboid: [13.79, 31.71, 10.71]
+    offset: [[-4.345, -1.515, 31.485], [0, 0, 1], 0]
+    manufacturable: false
+  motion/worm_8mmREX_set_screw:
+    desc: >-
+      A set screw of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX
+      Bore, 33mm Length): an M5 x 0.8, 4mm long, with a hex socket
+    type: boolean
+    operation: and
+    parts: [motion/worm_8mmREX_model, motion/worm_8mmREX_set_screw_box]
     whole: true
     manufacturable: false
     parameters:
       material: {type: string, default: ":4140 Steel"}
       color: {type: string, default: ":Black Oxide"}
       finish: {type: string, default: ":Black Oxide"}
-  motion/worm_8mmREX_set_screws_box:
-    desc: Around the set screws in goBILDA's model, and around nothing else whole
+    implements:
+      # Its two ends, +Z away from it: the tip, which bears on the shaft, and
+      # the end its hex socket is in. In the model's frame, so that its tip
+      # connected to 'side1-1-bore' of the worm puts it where goBILDA did --
+      # flush with the hub at one end and with the bore's flat at the other.
+      "//pub/std/metric/m:m-threaded-shaft-length;length=4,size=5":
+        tip: [[-1.757, 11.532, 33.934], [-0.57735, -0.57735, 0.57735], 120]
+        socket: [[2.243, 11.532, 33.934], [0, 1, 0], 90]
+  motion/worm_8mmREX_set_screw_box:
+    desc: Around the set screw goBILDA's model has in the worm's 'side1-1' hole, and around nothing else whole
     type: basic
-    cuboid: [13.79, 31.71, 10.71]
-    offset: [[-4.345, -1.515, 31.485], [0, 0, 1], 0]
+    cuboid: [4.6, 5.6, 5.6]
+    offset: [[0.243, 11.532, 33.934], [0, 0, 1], 0]
     manufacturable: false
 
   motion/worm_gear_28t:
