@@ -463,9 +463,12 @@ interfaces:
     desc: A tooth of a MOD %module% gear
     parameters:
       module: 1.0
-      # How far the tooth goes into the other gear from where their tips meet:
-      # negative, as 'moveZ' of a connection is away from the part it is
-      # connected to, and two modules in mesh.
+      # How far the tooth goes into the other gear from where their tips meet.
+      # Negative: a positive 'moveZ' of a connection is a gap between the two
+      # parts and a negative one an overlap. Two modules in mesh, where the
+      # circles of the tips overlap and the teeth go into the gaps; any of a
+      # tooth that goes into the other's material stands for the two being
+      # deformed as they are pressed together.
       moveZ: {min: "%-2.25 * module%", max: 0, default: 0}
     ports:
       tooth:
@@ -480,8 +483,8 @@ interfaces:
     parameters:
       module: 1.0
       # How far the other gear's tooth goes into the gap from where their tips
-      # meet: negative, as 'moveZ' of a connection is away from the part it is
-      # connected to, and two modules in mesh.
+      # meet. Negative, as for 'gear-tooth': a positive 'moveZ' of a connection
+      # is a gap and a negative one an overlap. Two modules in mesh.
       moveZ: {min: "%-2.25 * module%", max: 0, default: 0}
     ports:
       gap:

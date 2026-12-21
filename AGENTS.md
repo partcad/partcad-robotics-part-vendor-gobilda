@@ -109,7 +109,8 @@ that has PartCAD and OpenCASCADE (`OCP`) in it. Pass `--no-ansi` to `pc` when re
   what makes two REX ports meet with their flats aligned.
 * Every tooth of a gear is a port, and so is every gap between two teeth: on the gear's outside, the circle of the
   tips of its teeth (one module above the pitch circle), +Z towards the gear's axis, +X along the tooth. Two gears
-  whose ports meet touch tip to tip; a negative `moveZ` takes one into the other, two modules in mesh.
+  whose ports meet touch tip to tip; a negative `moveZ` takes one into the other, two modules in mesh (a positive
+  `moveZ` of a connection is a gap, a negative one an overlap, which in material stands for a deformation).
   `gear-tooth;module=<m>` mates `gear-gap;module=<m>`, so any tooth goes in any gap of a gear of the same module. A
   round gear implements `gear-<teeth>t;module=<m>,shift=<x>` once, on its axis, and gets every tooth and gap,
   numbered: see `motion/worm_gear_28t`, and `motion/worm_8mmREX` for a worm.

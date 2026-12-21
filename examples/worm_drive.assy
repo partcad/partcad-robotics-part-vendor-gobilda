@@ -19,7 +19,10 @@ links:
       to: "gear-gap;module=1.25"
       toInstance: "3"
       toParams:
-        # Negative: towards the worm.
+        # Negative, an overlap: the gear goes into the worm, two modules, the
+        # depth of their mesh. What of it is in the worm's material (about
+        # 1mm^3) is the two deformed by being pressed together, and the
+        # drawing still shows their designed shapes.
         moveZ: -2.5
       how:
         pushForceMin: 2.5
