@@ -1315,64 +1315,31 @@ parts:
   # Bore, 33mm Length): the worm and its set screws, one solid each, in one
   # file. Not an item of its own: what is bought is the assembly
   # 'motion/worm_8mmREX', of the pieces below, which are taken out of it.
+  #
+  # Corrected where goBILDA's model is not the real part, by
+  # 'tools/mirror_worm_8mmREX_threads.py', which says how and does it again:
+  #
+  # * It draws the threads of the two tapped holes at the 'side1' end of the hub
+  #   left-handed -- that end is the other one mirrored, and a mirror turns a
+  #   thread's hand -- where the set screws, and the holes at the other end, are
+  #   right-handed. Those two threads are mirrored back, each across the plane
+  #   through its hole's axis and the worm's, which leaves everything else as
+  #   goBILDA drew it.
+  # * It draws each set screw's thread at the very size of the hole's, flank on
+  #   flank, with no clearance at all. Each is scaled across its axis to the
+  #   pitch diameter 6g, a set screw's tolerance class, allows at most: 0.024mm
+  #   under the nominal one the tapped hole (6H) starts at.
   motion/worm_8mmREX_model:
     desc: goBILDA's model of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length), all its pieces in one file
     type: step
     path: motion/worm_8mmREX.step
     manufacturable: false
-  # The worm as goBILDA's model has it, which is not quite the worm: the model
-  # draws the thread of each tapped hole, and those of the two at the 'side1'
-  # end are left-handed -- that end of the hub is the other one mirrored, and
-  # a mirror turns a thread's hand. A set screw is right-handed, and a
-  # right-handed thread in a left-handed one shares space with it however it
-  # is turned.
-  motion/worm_8mmREX_worm_as_modelled:
-    desc: The worm of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length), as goBILDA's model draws it
-    type: boolean
-    operation: xor
-    parts: [motion/worm_8mmREX_model, motion/worm_8mmREX_set_screws]
-    whole: true
-    manufacturable: false
-  # A one-off patch of this model, and nothing more general: the two
-  # left-handed threads are cut out, which leaves those holes plain, at the
-  # thread's major diameter and a little over -- 5.1mm rather than 5. Cut at
-  # 5mm the cylinders lie on the root of the thread they cut, and OpenCASCADE
-  # does not answer such a boolean right. Each cylinder is on its hole's axis,
-  # from 3.6mm out from the worm's axis to 8mm, outside the hub: clear of the
-  # bore, whose flats the shaft is drawn on (3.5mm), so that the bore is the
-  # model's still. That leaves 0.1mm of the thread at the bottom of each hole,
-  # beside the chamfer at the tip of the screw, which it does not reach. The
-  # 'side0' holes are right-handed, and their screws are turned into them
-  # instead (see the worm's ports).
-  motion/worm_8mmREX_side1_hole_1:
-    desc: Where the 'side1-1' hole of the worm is, 5.1mm across, to cut its left-handed thread out
-    type: basic
-    cylinder: {radius: 2.55, height: 4.4}
-    offset: [[0.543, 11.532, 33.934], [0, 1, 0], 90]
-    manufacturable: false
-  motion/worm_8mmREX_side1_hole_2:
-    desc: Where the 'side1-2' hole of the worm is, 5.1mm across, to cut its left-handed thread out
-    type: basic
-    cylinder: {radius: 2.55, height: 4.4}
-    offset: [[-8.157, 11.532, 28.911], [0, 1, 0], -150]
-    manufacturable: false
-  motion/worm_8mmREX_side1_holes:
-    desc: The two holes at the 'side1' end of the worm, 5.1mm across
-    type: boolean
-    operation: or
-    parts: [motion/worm_8mmREX_side1_hole_1, motion/worm_8mmREX_side1_hole_2]
-    manufacturable: false
-  motion/worm_8mmREX_side1_threads:
-    desc: The left-handed threads goBILDA's model draws in the two holes at the 'side1' end of the worm
-    type: boolean
-    operation: and
-    parts: [motion/worm_8mmREX_worm_as_modelled, motion/worm_8mmREX_side1_holes]
-    manufacturable: false
   motion/worm_8mmREX_worm:
     desc: The worm of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length), without its set screws
     type: boolean
     operation: xor
-    parts: [motion/worm_8mmREX_worm_as_modelled, motion/worm_8mmREX_side1_threads]
+    parts: [motion/worm_8mmREX_model, motion/worm_8mmREX_set_screws]
+    whole: true
     manufacturable: false
     parameters:
       material: {type: string, default: ":303 Stainless Steel"}
@@ -1386,20 +1353,19 @@ parts:
       # each is on its own flat of the hex.
       #
       # Each port's +X says where the thread of its hole is, so that a set
-      # screw connected there is in it. The 'side0' holes are turned for their
-      # threads -- 'side0-1' by 3 degrees and 'side0-2' by 93, about their +Z
-      # from the bore -- found by turning a screw in each, a degree at a time,
-      # until the two share least. The 'side1' holes have no thread of their
-      # own any more (see 'motion/worm_8mmREX_worm_as_modelled').
+      # screw connected there is in it: each is turned about its +Z from the
+      # bore until the screw's thread is in the middle of the hole's, as far
+      # from the flank on either side of it -- about 0.005mm, measured along
+      # the axis.
       "//pub/std/metric/m:m-threaded-thru-depth;depth=3.688,size=5":
-        side0-1: [[1.931, -14.568, 33.934], [-0.587166, -0.5572, 0.587166], 121.746904]
-        side0-1-bore: [[-1.757, -14.568, 33.934], [-0.026168, 0.999315, -0.026168], 90.039261]
-        side0-2: [[-8.851, -14.568, 27.709], [0.251349, 0.238521, 0.938047], 96.650776]
-        side0-2-bore: [[-7.007, -14.568, 30.903], [0.026176, -0.999633, -0.007014], 150.010513]
-        side1-1: [[1.931, 11.532, 33.934], [-0.57735, -0.57735, 0.57735], 120]
-        side1-1-bore: [[-1.757, 11.532, 33.934], [0, 1, 0], 90]
-        side1-2: [[-8.851, 11.532, 27.709], [0, 1, 0], 30]
-        side1-2-bore: [[-7.007, 11.532, 30.903], [-0.694747, -0.694747, 0.186157], 158.909419]
+        side0-1: [[1.931, -14.568, 33.934], [-0.588088, -0.555253, 0.588088], 121.917317]
+        side0-1-bore: [[-1.757, -14.568, 33.934], [-0.028695, 0.999176, -0.028695], 90.047216]
+        side0-2: [[-8.851, -14.568, 27.709], [0.251399, 0.237736, 0.938233], 96.838371]
+        side0-2-bore: [[-7.007, -14.568, 30.903], [0.027921, -0.999582, -0.007481], 150.011963]
+        side1-1: [[1.931, 11.532, 33.934], [0.565978, -0.599448, -0.565978], 118.119055]
+        side1-1-bore: [[-1.757, 11.532, 33.934], [0.706961, 0.020303, 0.706961], 177.673779]
+        side1-2: [[-8.851, 11.532, 27.709], [-0.249644, 0.263899, -0.931684], 90.87261]
+        side1-2-bore: [[-7.007, 11.532, 30.903], [-0.965579, -0.026803, 0.258726], 179.177061]
   # The four set screws as goBILDA's model places them, taken out of it only so
   # that what is left is the worm. One of them is drawn 0.1mm off its hole's
   # axis, so the assembly places one of the others four times, by its ports,
@@ -1417,32 +1383,14 @@ parts:
     cuboid: [13.79, 31.71, 10.71]
     offset: [[-4.345, -1.515, 31.485], [0, 0, 1], 0]
     manufacturable: false
-  # The set screw as goBILDA's model draws it, crest and all: the crest of its
-  # thread is the same 5mm cylinder as the root of the thread it goes into, and
-  # OpenCASCADE says what two solids share along a surface they both lie on
-  # differently from one run to the next. A real one clears it -- an M5 screw's
-  # crest is under 5mm and its hole's root is not -- so the screw is taken down
-  # to 4.94mm across its crest (see 'motion/worm_8mmREX_set_screw').
-  motion/worm_8mmREX_set_screw_as_modelled:
-    desc: A set screw of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length), as goBILDA's model draws it
-    type: boolean
-    operation: and
-    parts: [motion/worm_8mmREX_model, motion/worm_8mmREX_set_screw_box]
-    whole: true
-    manufacturable: false
-  motion/worm_8mmREX_set_screw_crest:
-    desc: Around the set screw in the worm's 'side1-1' hole, 4.94mm across, to take its crest off the root of the hole's thread
-    type: basic
-    cylinder: {radius: 2.47, height: 4.4}
-    offset: [[0.243, 11.532, 33.934], [0, 1, 0], 90]
-    manufacturable: false
   motion/worm_8mmREX_set_screw:
     desc: >-
       A set screw of the 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX
       Bore, 33mm Length): an M5 x 0.8, 4mm long, with a hex socket
     type: boolean
     operation: and
-    parts: [motion/worm_8mmREX_set_screw_as_modelled, motion/worm_8mmREX_set_screw_crest]
+    parts: [motion/worm_8mmREX_model, motion/worm_8mmREX_set_screw_box]
+    whole: true
     manufacturable: false
     parameters:
       material: {type: string, default: ":4140 Steel"}

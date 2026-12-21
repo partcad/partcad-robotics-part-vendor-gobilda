@@ -1,9 +1,7 @@
 # The 2313 Series Stainless Steel, MOD 1.25 Worm (8mm REX Bore, 33mm Length) as goBILDA sells it: the worm and its
 # four set screws. The worm is taken out of goBILDA's model of the whole of it (see 'motion/worm_8mmREX_model' in
-# partcad.yaml), and stays where that model has it, but for the threads of the two holes at its 'side1' end, which the
-# model draws left-handed and which are cut out. Each set screw is screwed into its hole until its tip meets the bore:
-# into the two 'side1' holes, which are plain now, as the model has them, and into the two 'side0' holes turned so that
-# its thread is in theirs (see the worm's ports).
+# partcad.yaml), and stays where that model has it. Each set screw is screwed into its hole until its tip meets the
+# bore, and turned so that its thread is in the hole's (see the worm's ports).
 links:
   - part: motion/worm_8mmREX_worm
     name: worm
