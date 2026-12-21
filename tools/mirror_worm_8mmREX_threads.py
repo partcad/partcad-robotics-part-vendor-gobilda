@@ -30,10 +30,12 @@ things in it are not what is sold, and this corrects both:
   flank on flank: what would be a fit with no clearance at all, and what a CAD
   kernel cannot tell from an overlap. A real one is made to 6g, the tolerance
   class of a set screw's thread, which puts its diameters at least 0.024mm under
-  the nominal ones that the tapped hole's (6H) start at. Each screw is scaled
-  across its own axis, and not along it, by as much as takes its pitch diameter
-  from the nominal 4.480mm to 4.456mm, the most 6g allows: its pitch and length
-  are goBILDA's, and its thread clears the hole's by about 0.01mm a flank.
+  the nominal ones that the tapped hole's (6H) start at. Each screw's thread is
+  scaled across its axis, and not along it, by as much as takes its pitch
+  diameter from the nominal 4.480mm to 4.456mm, the most 6g allows: its pitch is
+  goBILDA's, and it clears the hole's thread by about 0.005mm a flank. The rest
+  of the screw -- the hex socket the key goes into, and the tip -- is not
+  touched.
 
 The axes are the model's own, to the nanometre: a plane that is off by a few
 tenths of a micrometre leaves the mirrored wall a sliver away from the wall
@@ -79,6 +81,10 @@ RADIUS, START, END = 2.55, 2.8, 7.1
 # pitch diameter, 4.480mm for an M5 x 0.8, down by 6g's 0.024mm.
 SCREW_RADIUS = 2.5
 SCREW_SCALE = (4.480 - 0.024) / 4.480
+# The radius of the cylinder the thread is split from the rest of the screw at:
+# outside its 2.5mm hex socket (1.443mm to a corner) and inside the root of its
+# thread (2.01mm).
+SCREW_CORE = 1.75
 
 
 def volume(shape):
@@ -178,7 +184,15 @@ def mirror_threads(worm):
 
 
 def to_6g(screw):
-    """The set screw scaled across its own axis to the pitch diameter 6g allows at most."""
+    """The set screw with its thread at the pitch diameter 6g allows at most, and the rest as it is.
+
+    The thread is what is scaled, across the screw's axis and not along it: the
+    screw is split by a cylinder around its axis, outside the hex socket and
+    inside the root of the thread, and only what is outside it is scaled. The
+    socket, and the tip that bears on the shaft, are goBILDA's. Where the tip's
+    chamfer crosses the cylinder it is left 0.009mm proud of the scaled chamfer
+    beyond it, which is where the two meet.
+    """
     axis = None
     explorer = TopExp_Explorer(screw, TopAbs_FACE)
     while explorer.More() and axis is None:
@@ -191,6 +205,12 @@ def to_6g(screw):
     o, d = axis.Location(), axis.Direction()
     p = (o.X(), o.Y(), o.Z())
     n = (d.X(), d.Y(), d.Z())
+    start = gp_Pnt(*(p[i] - 20 * n[i] for i in range(3)))
+    split = BRepPrimAPI_MakeCylinder(gp_Ax2(start, d), SCREW_CORE, 40).Shape()
+    core = BRepAlgoAPI_Common(screw, split)
+    thread = BRepAlgoAPI_Cut(screw, split)
+    if not (core.IsDone() and thread.IsDone()):
+        raise SystemExit("A set screw could not be split at its thread")
     # Scale by SCREW_SCALE across the axis and by 1 along it, about a point on the
     # axis: M = k I + (1 - k) n n'.
     k = SCREW_SCALE
@@ -199,8 +219,16 @@ def to_6g(screw):
     affinity = gp_GTrsf()
     affinity.SetVectorialPart(gp_Mat(*m[0], *m[1], *m[2]))
     affinity.SetTranslationPart(gp_XYZ(*shift))
-    scaled = BRepBuilderAPI_GTransform(screw, affinity, True).Shape()
-    result = solids_of(scaled)
+    scaled = BRepBuilderAPI_GTransform(thread.Shape(), affinity, True).Shape()
+    arguments = TopTools_ListOfShape()
+    arguments.Append(core.Shape())
+    tools = TopTools_ListOfShape()
+    tools.Append(scaled)
+    fuse = BRepAlgoAPI_Fuse()
+    fuse.SetArguments(arguments)
+    fuse.SetTools(tools)
+    fuse.Build()
+    result = solids_of(fuse.Shape()) if fuse.IsDone() else []
     if len(result) != 1 or not BRepCheck_Analyzer(result[0]).IsValid():
         raise SystemExit("A set screw at 6g is not one valid solid")
     return result[0]
