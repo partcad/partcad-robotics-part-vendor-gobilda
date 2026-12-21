@@ -11,7 +11,9 @@ url: "https://gobilda.com/"
 # several materials are taken apart with, the 'has_color', 'has_material' and
 # 'has_weight' requirements every item states, 'url' on the assemblies, and a
 # part drawn in its material's colour.
-partcad: ">=0.10.23"
+# 0.10.109 is the first release with 'how: pushForceMin', which
+# 'examples/worm_drive' presses its gear into the worm with.
+partcad: ">=0.10.109"
 # Everything in this package can be bought from goBILDA (see 'suppliers'
 # below). Some SKUs are sets of more than one kind of item - a REX shaft comes
 # with its E-clip - and each item of a set is a part of its own, naming the
@@ -209,8 +211,10 @@ finishes:
 #   the fastener travel.
 # * An 8mm REX(TM) port's +X points at a corner of the hex. See '8mmREX' below.
 # * Every tooth of a gear is a port and so is every gap between two teeth, on
-#   the pitch circle with +Z towards the axis of the gear and +X along the
-#   tooth. See 'gear-tooth' below.
+#   the gear's outside -- the tips of its teeth -- with +Z towards the axis of
+#   the gear and +X along the tooth. Two gears whose ports meet touch, tip to
+#   tip, and a negative 'moveZ' takes one into the other's teeth. See
+#   'gear-tooth' below.
 #
 # The Jinja2 dictionary below is the orientation of a slot's port ([axis, angle]),
 # for every face a slot is cut in: the face is named the way the ports on it are, and
@@ -434,12 +438,16 @@ interfaces:
   # gears of the same module mesh when a tooth of one is in a gap of the other,
   # whichever tooth and whichever gap: that is what makes them the same module.
   #
-  # A part implementing one of these puts the port where the centre line of the
-  # tooth (or of the gap) crosses the pitch circle - one module below the tip of
-  # the tooth, which is where the pitch circles of two meshing gears touch
-  # whether or not their teeth are profile shifted - with +Z into the gear,
-  # towards its axis, and +X along the tooth: along the axis of a spur gear or a
-  # worm wheel, across the thread of a worm or a rack.
+  # A part implementing one of these puts the port on its outside, where every
+  # other port of this package is: where the centre line of the tooth (or of the
+  # gap) crosses the circle of the tips of the teeth -- one module above the
+  # pitch circle -- with +Z into the gear, towards its axis, and +X along the
+  # tooth: along the axis of a spur gear or a worm wheel, across the thread of a
+  # worm or a rack. So two gears whose ports meet touch, tip to tip, and none of
+  # their teeth is in the other's yet; a negative 'moveZ' is how far one goes
+  # in from there. In mesh, two modules in -- the working depth of a tooth, which puts
+  # the pitch circles of the two on each other whether or not their teeth are
+  # profile shifted.
   #
   # The port turns that by -45 degrees about +Z, for the same reason an 8mm REX
   # port turns its hex by 15: connecting two ports swaps their X and Y, and the
@@ -455,6 +463,10 @@ interfaces:
     desc: A tooth of a MOD %module% gear
     parameters:
       module: 1.0
+      # How far the tooth goes into the other gear from where their tips meet:
+      # negative, as 'moveZ' of a connection is away from the part it is
+      # connected to, and two modules in mesh.
+      moveZ: {min: "%-2.25 * module%", max: 0, default: 0}
     ports:
       tooth:
         location: [[0, 0, 0], [0, 0, 1], -45]
@@ -467,6 +479,10 @@ interfaces:
     desc: The gap between two teeth of a MOD %module% gear
     parameters:
       module: 1.0
+      # How far the other gear's tooth goes into the gap from where their tips
+      # meet: negative, as 'moveZ' of a connection is away from the part it is
+      # connected to, and two modules in mesh.
+      moveZ: {min: "%-2.25 * module%", max: 0, default: 0}
     ports:
       gap:
         location: [[0, 0, 0], [0, 0, 1], -45]
@@ -480,8 +496,8 @@ interfaces:
   # centre line of the tooth. The gap is half a pitch clockwise of the tooth.
   #
   # 'shift' is the profile shift: the teeth are cut that many modules further
-  # out than the module and the number of teeth alone put them, and so is the
-  # pitch circle the ports are on.
+  # out than the module and the number of teeth alone put them, and so are the
+  # tips the ports are on, one module above the pitch circle.
   gear-pitch:
     desc: A tooth of a MOD %module% gear of %teeth% teeth, and the gap before it
     parameters:
@@ -490,12 +506,12 @@ interfaces:
       teeth: 20
     inherits:
       "gear-tooth;module=%module%":
-        "": [["%module * (teeth / 2 + shift)%", 0, 0], [0, 1, 0], -90]
+        "": [["%module * (teeth / 2 + shift + 1)%", 0, 0], [0, 1, 0], -90]
       # The same, turned by half a pitch about +Z
       "gear-gap;module=%module%":
         "":
-          - - "%module * (teeth / 2 + shift) * cos(PI / teeth)%"
-            - "%-module * (teeth / 2 + shift) * sin(PI / teeth)%"
+          - - "%module * (teeth / 2 + shift + 1) * cos(PI / teeth)%"
+            - "%-module * (teeth / 2 + shift + 1) * sin(PI / teeth)%"
             - 0
           - ["%-sin(PI / (2 * teeth))%", "%-cos(PI / (2 * teeth))%", "%-sin(PI / (2 * teeth))%"]
           - "%2 * degrees(acos(cos(PI / (2 * teeth)) / sqrt(2)))%"
@@ -1446,8 +1462,8 @@ parts:
         outer: [[4.5, 0, 0], [0, 1, 0], -90]
       # The teeth are around +X, halfway across them on the plane X=0. Their
       # tips are 19mm from the axis where the throat of the gear is narrowest,
-      # so the pitch circle is 17.75mm, a 0.2 module profile shift out from the
-      # 17.5mm that 28 teeth of MOD 1.25 make. The tooth '1' is half a pitch
+      # which is where the ports are, so the pitch circle is 17.75mm, a 0.2
+      # module profile shift out from the 17.5mm that 28 teeth of MOD 1.25 make. The tooth '1' is half a pitch
       # (6.429 degrees) from +Y towards +Z, and the gap '1' is on +Y.
       "gear-28t;module=1.25,shift=0.2": [[0, 0, 0], [0.597762, 0.534193, 0.597762], 123.778396]
 
@@ -2714,8 +2730,8 @@ assemblies:
         side1: [[-5.257, 14.982, 33.934], [0.57735, -0.57735, 0.57735], 120]
       # The thread is single start, 3.927mm (pi times the module) a turn, and
       # its teeth are where it crosses the plane through the axis on the +X
-      # side of it, on the pitch circle 6.25mm from the axis (one module below
-      # the tip of the thread): the four with a whole flank on either side of
+      # side of it, at the tip of the thread 7.5mm from the axis (one module
+      # above its pitch circle): the four with a whole flank on either side of
       # them, numbered from the 'side0' end. The gap a tooth has the number of
       # is the one before it. +X is across the thread, towards -Z.
       #
@@ -2724,11 +2740,11 @@ assemblies:
       # 'side1', 3.927mm a turn.
       "gear-tooth;module=1.25":
 {% for y in [-6.39, -2.463, 1.464, 5.391] %}
-        "{{ loop.index }}": [[0.993, {{ y }}, 33.934], [0.707107, 0, -0.707107], 180]
+        "{{ loop.index }}": [[2.243, {{ y }}, 33.934], [0.707107, 0, -0.707107], 180]
 {% endfor %}
       "gear-gap;module=1.25":
 {% for y in [-8.354, -4.427, -0.5, 3.427] %}
-        "{{ loop.index }}": [[0.993, {{ y }}, 33.934], [0.707107, 0, -0.707107], 180]
+        "{{ loop.index }}": [[2.243, {{ y }}, 33.934], [0.707107, 0, -0.707107], 180]
 {% endfor %}
   structure/mount_servo_43mm_std:
     desc: 1802 Series Servo Frame (43mm Width, for Standard Size Servos)

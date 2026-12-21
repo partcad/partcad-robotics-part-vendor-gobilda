@@ -4,6 +4,12 @@ links:
 
   # A tooth of the gear in the gap in the middle of the worm. Any tooth goes in
   # any gap: it is the gear that turns, and the worm.
+  #
+  # The ports are where the tips of the two meet, and the tooth goes the working
+  # depth into the gap from there, two modules, which puts the gear at goBILDA's
+  # 24mm from the worm. goBILDA's two models are not exact conjugates of each
+  # other: they touch at 25mm, and at 24mm their flanks share about 1mm^3. So
+  # the gear is pressed into the worm, which is what holds it there.
   - part: motion/worm_gear_28t
     name: gear
     connect:
@@ -12,6 +18,8 @@ links:
       name: worm
       to: "gear-gap;module=1.25"
       toInstance: "3"
-      # The two models are not exact conjugates of each other, so their flanks
-      # share about 1mm^3 wherever they mesh.
-      interferes: worm
+      toParams:
+        # Negative: towards the worm.
+        moveZ: -2.5
+      how:
+        pushForceMin: 2.5

@@ -107,11 +107,12 @@ that has PartCAD and OpenCASCADE (`OCP`) in it. Pass `--no-ansi` to `pc` when re
 * A slot's port is the centre of one end, +X along the slot to the other end.
 * An 8mm REX(TM) port's +X points at a corner of the hex. The `8mmREX` interface turns it by 15 degrees, which is
   what makes two REX ports meet with their flats aligned.
-* Every tooth of a gear is a port, and so is every gap between two teeth: on the pitch circle (one module below the
-  tips), +Z towards the gear's axis, +X along the tooth. `gear-tooth;module=<m>` mates `gear-gap;module=<m>`, so any
-  tooth goes in any gap of a gear of the same module. A round gear implements `gear-<teeth>t;module=<m>,shift=<x>`
-  once, on its axis, and gets every tooth and gap, numbered: see `motion/worm_gear_28t`, and `motion/worm_8mmREX`
-  for a worm.
+* Every tooth of a gear is a port, and so is every gap between two teeth: on the gear's outside, the circle of the
+  tips of its teeth (one module above the pitch circle), +Z towards the gear's axis, +X along the tooth. Two gears
+  whose ports meet touch tip to tip; a negative `moveZ` takes one into the other, two modules in mesh.
+  `gear-tooth;module=<m>` mates `gear-gap;module=<m>`, so any tooth goes in any gap of a gear of the same module. A
+  round gear implements `gear-<teeth>t;module=<m>,shift=<x>` once, on its axis, and gets every tooth and gap,
+  numbered: see `motion/worm_gear_28t`, and `motion/worm_8mmREX` for a worm.
 * Every mating says how its two ends are put together, with a `how:` (`pushForceMax`, `snapIn`, or a thread the
   interfaces carry): `pc qual test` fails a step of an assembly that nothing says that of. A step that is not what
   its mating says - an E-clip snapped into a groove - says so itself, in the ASSY file. Name an interface of
@@ -130,7 +131,7 @@ that has PartCAD and OpenCASCADE (`OCP`) in it. Pass `--no-ansi` to `pc` when re
   size is ever put in it. Leave out what nothing will ever connect to.
 * **Teeth.** It does not see them. Measure how far the tips of the teeth are from the axis, halfway across them, and
   where the first one is, and declare the gear by hand: the pitch circle is one module in from the tips, and whatever
-  it is off `module * teeth / 2` by is its `shift`, in modules. A gear of a number of teeth nothing here has yet needs
+  it is off `module * teeth / 2` by is its `shift`, in modules (the ports go on the tips, one module out from it). A gear of a number of teeth nothing here has yet needs
   that number added to the list `gear-<teeth>t` is generated for.
 * **Instance names.** It numbers the features and names each mouth by the face it is on (`h3-top`, `rex1-bottom`,
   `slot7-left`). Rename them to something a person connecting the part would recognise - `ledged` and `flat` on
